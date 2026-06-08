@@ -1,0 +1,272 @@
+# WS STORE - Gerador de Sensi Free Fire
+
+## index.html
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WS Sensi Generator</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#0a0a0a;
+    color:white;
+}
+
+header{
+    text-align:center;
+    padding:20px;
+    background:#111;
+    border-bottom:2px solid #00aaff;
+}
+
+h1{
+    color:#00aaff;
+}
+
+.container{
+    padding:20px;
+    max-width:500px;
+    margin:auto;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    margin-bottom:10px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#00aaff;
+    color:white;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.card{
+    background:#111;
+    padding:15px;
+    border-radius:12px;
+    margin-top:15px;
+}
+
+ul{
+    padding-left:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>WS SENSI GENERATOR</h1>
+    <p>Encontre sua sensi ideal</p>
+</header>
+
+<div class="container">
+
+<input id="modelo" placeholder="Digite seu celular">
+
+<button onclick="gerarSensi()">GERAR SENSI</button>
+
+<div id="resultado" class="card" style="display:none"></div>
+
+<button onclick="copiarSensi()">COPIAR SENSI</button>
+
+<button onclick="favoritar()">FAVORITAR</button>
+
+<div class="card">
+<h3>⭐ Favoritas</h3>
+<ul id="favoritas"></ul>
+</div>
+
+<div class="card">
+<h3>📜 Histórico</h3>
+<ul id="historico"></ul>
+</div>
+
+<div class="card">
+<h3>🏆 Ranking</h3>
+<ol>
+<li>Sensi Competitiva</li>
+<li>Sensi Headshot</li>
+<li>Sensi Rush</li>
+<li>Sensi Pro</li>
+<li>Sensi Precisão</li>
+</ol>
+</div>
+
+</div>
+
+<script>
+const celulares = {
+    "galaxy a15":"basico",
+    "galaxy a35":"intermediario",
+    "galaxy a55":"premium",
+    "redmi note 13":"intermediario",
+    "poco x6 pro":"topo",
+    "iphone 15":"topo",
+    "iphone 15 pro max":"topo"
+};
+
+let ultimaSensi = "";
+
+function gerarCategoria(cat){
+    if(cat==="basico"){
+        return {
+            geral:145,
+            red:135,
+            x2:125,
+            x4:110,
+            awm:70,
+            olha:180
+        };
+    }
+
+    if(cat==="intermediario"){
+        return {
+            geral:170,
+            red:160,
+            x2:150,
+            x4:130,
+            awm:85,
+            olha:190
+        };
+    }
+
+    if(cat==="premium"){
+        return {
+            geral:185,
+            red:175,
+            x2:165,
+            x4:145,
+            awm:90,
+            olha:195
+        };
+    }
+
+    return {
+        geral:195,
+        red:190,
+        x2:180,
+        x4:160,
+        awm:100,
+        olha:200
+    };
+}
+
+function gerarSensi(){
+
+    let modelo =
+    document.getElementById("modelo")
+    .value
+    .toLowerCase()
+    .trim();
+
+    let categoria =
+    celulares[modelo] || "intermediario";
+
+    let s = gerarCategoria(categoria);
+
+    ultimaSensi =
+`📱 ${modelo}
+
+GERAL: ${s.geral}
+RED DOT: ${s.red}
+MIRA 2X: ${s.x2}
+MIRA 4X: ${s.x4}
+AWM: ${s.awm}
+OLHADINHA: ${s.olha}`;
+
+    let resultado =
+    document.getElementById("resultado");
+
+    resultado.style.display="block";
+    resultado.innerHTML =
+    ultimaSensi.replace(/\n/g,"<br>");
+
+    let hist =
+    JSON.parse(localStorage.getItem("historico")) || [];
+
+    hist.unshift(modelo);
+
+    localStorage.setItem(
+        "historico",
+        JSON.stringify(hist.slice(0,20))
+    );
+
+    atualizarHistorico();
+}
+
+function copiarSensi(){
+    navigator.clipboard.writeText(ultimaSensi);
+    alert("Sensi copiada!");
+}
+
+function favoritar(){
+
+    if(!ultimaSensi) return;
+
+    let fav =
+    JSON.parse(localStorage.getItem("fav")) || [];
+
+    fav.unshift(ultimaSensi);
+
+    localStorage.setItem(
+        "fav",
+        JSON.stringify(fav)
+    );
+
+    atualizarFavoritos();
+}
+
+function atualizarHistorico(){
+
+    let lista =
+    document.getElementById("historico");
+
+    lista.innerHTML="";
+
+    let hist =
+    JSON.parse(localStorage.getItem("historico")) || [];
+
+    hist.forEach(item=>{
+        lista.innerHTML +=
+        `<li>${item}</li>`;
+    });
+}
+
+function atualizarFavoritos(){
+
+    let lista =
+    document.getElementById("favoritas");
+
+    lista.innerHTML="";
+
+    let fav =
+    JSON.parse(localStorage.getItem("fav")) || [];
+
+    fav.forEach(item=>{
+        lista.innerHTML +=
+        `<li>${item}</li>`;
+    });
+}
+
+atualizarHistorico();
+atualizarFavoritos();
+</script>
+
+</body>
+</html>
+```
